@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>이차함수 얼굴 탐구기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+            background-color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            margin: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow-y: auto;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1280px;
+            min-height: 720px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .app-header {
+            background-color: #2563eb;
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .app-header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .app-header p {
+            margin: 10px 0 0 0;
+            font-size: 18px;
+            color: #bfdbfe;
+        }
+
+        .app-content {
+            display: flex;
+            flex: 1;
+            padding: 30px 40px;
+            gap: 40px;
+            background-color: #f8fafc;
+            flex-wrap: wrap; 
+        }
+
+        .left-panel {
+            flex: 1 1 500px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 55vh; 
+            min-height: 450px;
+            position: relative;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        #mathCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .upload-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            z-index: 30;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .upload-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Noto Sans KR', sans-serif;
+            transition: transform 0.1s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:active { transform: translateY(2px); }
+        .upload-btn-custom { background-color: #2563eb; color: white; box-shadow: 0 4px 10px rgba(37,99,235,0.25); }
+        .default-btn-custom { background-color: #fde047; color: #854d0e; box-shadow: 0 4px 10px rgba(253,224,71,0.25); }
+
+        .upload-subtext {
+            font-size: 15px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .reset-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #e2e8f0;
+            color: #475569;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+        }
+        .reset-btn:hover { background: #cbd5e1; }
+
+        .right-panel {
+            flex: 1 1 400px; 
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .quiz-box {
+            background-color: #fefce8;
+            border: 1px solid #fef08a;
+            border-radius: 16px;
+            padding: 30px;
+            flex: 1;
+        }
+
+        .quiz-box .box-title { color: #854d0e; font-size: 22px; font-weight: 700; margin: 0 0 25px 0; }
+        .quiz-question { margin-bottom: 30px; }
+        .q-text { font-weight: 600; color: #3f3f46; margin-bottom: 12px; font-size: 18px; }
+        .radio-group { display: flex; gap: 25px; margin-left: 10px; }
+        .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #52525b; font-weight: 500; font-size: 16px; }
+
+        .formula-input-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap; 
+            background: white;
+            padding: 20px 15px;
+            border-radius: 12px;
+            border: 2px solid #fde047;
+            font-family: 'Times New Roman', serif;
+            font-size: 30px;
+            font-weight: bold;
+            font-style: italic;
+            color: #1e293b;
+            margin-top: 15px;
+        }
+
+        .math-text-group {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .f-input {
+            width: 55px;
+            height: 40px;
+            border: none;
+            border-bottom: 2px solid #cbd5e1;
+            text-align: center;
+            font-size: 30px;
+            font-weight: bold;
+            font-family: 'Poppins', sans-serif;
+            font-style: normal;
+            color: #ef4444; 
+            outline: none;
+            background: transparent;
+            margin: 0 5px;
+            padding: 0;
+            line-height: 1;
+        }
+        .f-input:focus { border-bottom-color: #ef4444; }
+
+        hr {
+            border: none;
+            border-top: 1px dashed #fde047;
+            margin: 25px 0;
+        }
+
+        .geo-controls {
+            position: absolute;
+            left: 20px;
+            top: 150px; 
+            z-index: 15;
+            background: rgba(255, 255, 255, 0.85); 
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-align: center;
+            display: none; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+        }
+
+        .geo-formula-base {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            font-size: 26px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 25px;
+            cursor: grab; 
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .geo-formula-base:hover { background-color: #f1f5f9; }
+        .geo-formula-base:active { cursor: grabbing; }
+
+        .geo-slider-group { margin-bottom: 18px; }
+        .geo-label { font-family: 'Poppins', sans-serif; font-weight: bold; font-size: 15px; color: #1e293b; margin-bottom: 8px; }
+
+        .geo-slider { -webkit-appearance: none; width: 160px; background: transparent; }
+        .geo-slider:focus { outline: none; }
+        
+        .orange-slider::-webkit-slider-runnable-track { height: 6px; background: #f97316; border-radius: 3px; cursor: pointer; }
+        .orange-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; background: #f97316; border-radius: 50%; margin-top: -6px; box-shadow: 0 0 0 3px #fff, 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #f97316; cursor: pointer; }
+        
+        .green-slider::-webkit-slider-runnable-track { height: 6px; background: #22c55e; border-radius: 3px; cursor: pointer; }
+        .green-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; background: #22c55e; border-radius: 50%; margin-top: -6px; box-shadow: 0 0 0 3px #fff, 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #22c55e; cursor: pointer; }
+
+        .blue-slider::-webkit-slider-runnable-track { height: 6px; background: #3b82f6; border-radius: 3px; cursor: pointer; }
+        .blue-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 18px; width: 18px; background: #3b82f6; border-radius: 50%; margin-top: -6px; box-shadow: 0 0 0 3px #fff, 0 2px 4px rgba(0,0,0,0.3); border: 1px solid #3b82f6; cursor: pointer; }
+
+        .canvas-formula-dynamic {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 15;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            cursor: grab;
+        }
+        .canvas-formula-dynamic:active { cursor: grabbing; }
+        
+        .math-text { font-family: 'Times New Roman', serif; font-style: italic; }
+        .large-sup { font-size: 24px; position: relative; top: -4px; }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container" id="app">
+        <header class="app-header">
+            <h1>
+                <i class="fa-solid fa-star" style="color: #fde047;"></i>
+                학습 주제 : 이차함수
+                <span id="formula-container" style="display:inline-block; margin: 0 10px; color: #fde047; font-size: 36px; font-family: 'Times New Roman', serif; font-style: italic;">
+                    y = a(x - p)<sup>2</sup> + q
+                </span>
+                의 그래프 탐구
+            </h1>
+            <p>내 얼굴(또는 이모지) 속에 숨겨진 이차함수를 찾아볼까요?</p>
+        </header>
+
+        <div class="app-content">
+            <div class="left-panel">
+                <div class="canvas-container">
+                    <canvas id="mathCanvas"></canvas>
+                    
+                    <div class="canvas-formula-dynamic" id="currentFormula" title="여기를 잡고 드래그하세요">
+                        <i class="fa-solid fa-grip-vertical" style="font-size: 16px; color: #94a3b8;"></i>
+                        <div style="font-size: 24px; font-weight: bold; color: #ef4444; text-align: center;" class="math-text">
+                            y = <span id="dispA">1</span>(x - <span id="dispP">0</span>)<sup>2</sup> <span id="dispQSign">+</span> <span id="dispQ">0</span>
+                        </div>
+                    </div>
+
+                    <div class="geo-controls" id="geoControls">
+                        <div class="geo-formula-base" id="dragHandle" title="여기를 잡고 드래그하세요">
+                            <i class="fa-solid fa-grip-vertical" style="font-size: 16px; color: #94a3b8; font-style: normal;"></i>
+                            <span>y = a(x - p)<sup>2</sup> + q</span>
+                        </div>
+                        
+                        <div class="geo-slider-group">
+                            <div class="geo-label">a = <span id="valA">1</span></div>
+                            <input type="range" id="sliderA" min="-3" max="3" step="0.1" value="1" class="geo-slider orange-slider">
+                        </div>
+                        
+                        <div class="geo-slider-group">
+                            <div class="geo-label">p = <span id="valP">0</span></div>
+                            <input type="range" id="sliderP" min="-10" max="10" step="0.5" value="0" class="geo-slider green-slider">
+                        </div>
+                        
+                        <div class="geo-slider-group">
+                            <div class="geo-label">q = <span id="valQ">0</span></div>
+                            <input type="range" id="sliderQ" min="-10" max="10" step="0.5" value="0" class="geo-slider blue-slider">
+                        </div>
+                    </div>
+
+                    <div class="upload-overlay" id="uploadOverlay">
+                        <i class="fa-solid fa-face-smile upload-icon"></i>
+                        <div class="upload-buttons">
+                            <button class="action-btn upload-btn-custom" id="btnUploadImage">
+                                <i class="fa-solid fa-camera"></i> 내 사진으로 하기
+                            </button>
+                            <button class="action-btn default-btn-custom" id="btnDefaultImage">
+                                <i class="fa-solid fa-microphone-lines"></i> 캐릭터 랜덤뽑기
+                            </button>
+                        </div>
+                        <span class="upload-subtext">(선택하면 1~4사분면 중 한 곳에 얼굴이 배치됩니다)</span>
+                    </div>
+                </div>
+                
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+                <button class="reset-btn" id="btnReset">
+                    <i class="fa-solid fa-rotate-right" style="margin-right: 5px;"></i> 사진 다시 선택하기
+                </button>
+            </div>
+
+            <div class="right-panel">
+                <div class="quiz-box">
+                    <h2 class="box-title"><i class="fa-solid fa-pen-to-square"></i> 확인 문제</h2>
+                    
+                    <div class="quiz-question">
+                        <div class="q-text">(1) 턱선의 너비(폭)를 결정하는 문자는 무엇인가요?</div>
+                        <div class="radio-group">
+                            <label class="radio-label"><input type="radio" name="q1"> a</label>
+                            <label class="radio-label"><input type="radio" name="q1"> p</label>
+                            <label class="radio-label"><input type="radio" name="q1"> q</label>
+                        </div>
+                    </div>
+                    
+                    <hr>
+
+                    <div class="quiz-question">
+                        <div class="q-text">(2) 턱 끝의 위치(꼭짓점)를 결정하는 문자는 무엇인가요?</div>
+                        <div class="radio-group">
+                            <label class="radio-label"><input type="checkbox" name="q2_a"> a</label>
+                            <label class="radio-label"><input type="checkbox" name="q2_p"> p</label>
+                            <label class="radio-label"><input type="checkbox" name="q2_q"> q</label>
+                            <span style="font-size: 13px; color: #a1a1aa; margin-left: auto;">* 2개 선택</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="quiz-question">
+                        <div class="q-text">(3) 얼굴형에 가장 잘 맞는 이차함수 식을 완성해봅시다.</div>
+                        <div class="formula-input-area">
+                            <div class="math-text-group">
+                                <span>y</span>
+                                <span style="font-style: normal; margin: 0 8px;">=</span>
+                            </div>
+                            <input type="text" class="f-input">
+                            <div class="math-text-group">
+                                <span style="font-style: normal; margin-right: 5px;">(</span>
+                                <span>x</span>
+                                <span style="font-style: normal; margin: 0 5px;">-</span>
+                            </div>
+                            <input type="text" class="f-input">
+                            <div class="math-text-group">
+                                <span style="font-style: normal; margin-left: 5px;">)</span>
+                                <sup class="large-sup">2</sup>
+                                <span style="font-style: normal; margin: 0 8px;">+</span>
+                            </div>
+                            <input type="text" class="f-input">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('mathCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            const uploadOverlay = document.getElementById('uploadOverlay');
+            const fileInput = document.getElementById('imageUpload');
+            const btnReset = document.getElementById('btnReset');
+            
+            const btnUploadImage = document.getElementById('btnUploadImage');
+            const btnDefaultImage = document.getElementById('btnDefaultImage');
+            
+            const currentFormula = document.getElementById('currentFormula');
+            const geoControls = document.getElementById('geoControls');
+            
+            const sliderA = document.getElementById('sliderA');
+            const sliderP = document.getElementById('sliderP');
+            const sliderQ = document.getElementById('sliderQ');
+            const valA = document.getElementById('valA');
+            const valP = document.getElementById('valP');
+            const valQ = document.getElementById('valQ');
+            
+            const dispA = document.getElementById('dispA');
+            const dispP = document.getElementById('dispP');
+            const dispQSign = document.getElementById('dispQSign');
+            const dispQ = document.getElementById('dispQ');
+
+            let userImg = new Image();
+            let imgLoaded = false;
+            let targetX = 0;
+            let targetY = 0;
+            let a = 1, p = 0, q = 0;
+
+            let isFlipped = false;
+            let currentImgChinRatio = 0.85;
+            let avatarMathA = null; 
+
+            const dragHandle = document.getElementById('dragHandle');
+            const canvasContainer = document.querySelector('.canvas-container');
+
+            function resizeCanvas() {
+                canvas.width = canvasContainer.clientWidth;
+                canvas.height = canvasContainer.clientHeight;
+                if(imgLoaded) draw();
+            }
+            window.addEventListener('resize', resizeCanvas);
+
+            function setupDraggable(dragArea, moveElement) {
+                let isDragging = false;
+                let startX, startY, initialLeft, initialTop;
+
+                function dragStart(e) {
+                    if (e.target.tagName === 'INPUT') return; 
+                    
+                    const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+
+                    isDragging = true;
+                    startX = clientX;
+                    startY = clientY;
+
+                    initialLeft = moveElement.offsetLeft;
+                    initialTop = moveElement.offsetTop;
+
+                    moveElement.style.right = 'auto';
+
+                    dragArea.style.cursor = 'grabbing';
+                    if (dragArea !== moveElement) moveElement.style.cursor = 'grabbing';
+                }
+
+                function drag(e) {
+                    if (!isDragging) return;
+                    e.preventDefault();
+
+                    const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+
+                    const dx = clientX - startX;
+                    const dy = clientY - startY;
+
+                    let newLeft = initialLeft + dx;
+                    let newTop = initialTop + dy;
+
+                    const containerRect = canvasContainer.getBoundingClientRect();
+                    const boxRect = moveElement.getBoundingClientRect();
+
+                    const maxX = containerRect.width - boxRect.width;
+                    const maxY = containerRect.height - boxRect.height;
+
+                    newLeft = Math.max(0, Math.min(newLeft, maxX));
+                    newTop = Math.max(0, Math.min(newTop, maxY));
+
+                    moveElement.style.left = `${newLeft}px`;
+                    moveElement.style.top = `${newTop}px`;
+                }
+
+                function dragEnd() {
+                    if (isDragging) {
+                        isDragging = false;
+                        dragArea.style.cursor = 'grab';
+                        if (dragArea !== moveElement) moveElement.style.cursor = 'default';
+                    }
+                }
+
+                dragArea.addEventListener('mousedown', dragStart);
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', dragEnd);
+
+                dragArea.addEventListener('touchstart', dragStart, { passive: false });
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('touchend', dragEnd);
+            }
+
+            setupDraggable(dragHandle, geoControls);
+            setupDraggable(currentFormula, currentFormula);
+
+            function formatNum(num) {
+                return num % 1 === 0 ? num.toString() : num.toFixed(1);
+            }
+
+            function updateValues() {
+                a = parseFloat(sliderA.value);
+                p = parseFloat(sliderP.value);
+                q = parseFloat(sliderQ.value);
+                
+                valA.textContent = formatNum(a);
+                valP.textContent = formatNum(p);
+                valQ.textContent = formatNum(q);
+
+                dispA.textContent = formatNum(a);
+                dispP.textContent = p < 0 ? `(${formatNum(p)})` : formatNum(p);
+                
+                if (q < 0) {
+                    dispQSign.textContent = '-';
+                    dispQ.textContent = formatNum(Math.abs(q));
+                } else {
+                    dispQSign.textContent = '+';
+                    dispQ.textContent = formatNum(q);
+                }
+
+                draw();
+            }
+
+            sliderA.addEventListener('input', updateValues);
+            sliderP.addEventListener('input', updateValues);
+            sliderQ.addEventListener('input', updateValues);
+
+            function startGameWithImage() {
+                imgLoaded = true;
+                uploadOverlay.style.display = 'none';
+                btnReset.style.display = 'block';
+                
+                currentFormula.style.display = 'flex';
+                geoControls.style.display = 'block';
+                
+                const coords = [
+                    {x: 6, y: 4}, {x: -4, y: 4}, {x: -4, y: -4}, {x: 6, y: -4}   
+                ];
+                const randomTarget = coords[Math.floor(Math.random() * coords.length)];
+                targetX = randomTarget.x;
+                targetY = randomTarget.y;
+
+                isFlipped = Math.random() < 0.5;
+
+                sliderA.value = 1;
+                sliderP.value = 0;
+                sliderQ.value = 0;
+                updateValues();
+            }
+
+            btnUploadImage.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            function generateRandomIdolAvatar() {
+                // 다양한 a값 (넙적한 얼굴 0.4 부터 극단적인 V라인 2.5까지 랜덤)
+                const a_values = [0.4, 0.5, 0.7, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5];
+                const selected_a = a_values[Math.floor(Math.random() * a_values.length)];
+
+                // 피부, 머리색 옵션
+                const skins = ["#FFF0E5", "#FFE4E1", "#F5D0B5", "#FCE4EC", "#FFF8DC"];
+                const hairs = ["#111827", "#3E2723", "#1E3A8A", "#831843", "#FBBF24", "#D8B4E2", "#A7F3D0", "#F472B6", "#94A3B8"];
+
+                const skin = skins[Math.floor(Math.random() * skins.length)];
+                const hc = hairs[Math.floor(Math.random() * hairs.length)];
+
+                // 뒷머리 스타일
+                const backHairs = [
+                    ``, // 숏컷
+                    `<path d="M 0 60 C -10 150, 110 150, 100 60 Z" fill="${hc}"/>`, // 단발
+                    `<path d="M -15 20 L -15 140 L 115 140 L 115 20 Z" fill="${hc}"/>`, // 긴 생머리
+                    `<circle cx="-10" cy="80" r="25" fill="${hc}"/><circle cx="110" cy="80" r="25" fill="${hc}"/>`, // 양갈래
+                    `<circle cx="50" cy="-10" r="35" fill="${hc}"/>` // 똥머리
+                ];
+
+                // 앞머리 스타일
+                const frontHairs = [
+                    // 쉼표머리
+                    `<path d="M -10 30 C -20 -20, 120 -20, 110 30 C 90 5, 60 15, 50 25 C 40 15, 10 5, -10 30 Z" fill="${hc}"/><path d="M 45 20 C 70 20, 75 55, 60 60 C 50 65, 45 45, 50 35" fill="${hc}"/>`,
+                    // 히메컷/뱅
+                    `<path d="M -10 30 C 0 -20, 100 -20, 110 30 L 110 45 C 80 40, 75 25, 50 25 C 25 25, 20 40, -10 45 Z" fill="${hc}"/><path d="M -10 45 L 20 40 L 15 85 C 5 85, -10 70, -10 45 Z" fill="${hc}"/><path d="M 110 45 L 80 40 L 85 85 C 95 85, 110 70, 110 45 Z" fill="${hc}"/>`,
+                    // 가르마
+                    `<path d="M -10 40 C -10 -20, 50 -10, 50 20 C 50 -10, 110 -20, 110 40 C 90 10, 60 20, 50 30 C 40 20, 10 10, -10 40 Z" fill="${hc}"/>`,
+                    // 샤기컷 (울프)
+                    `<polygon points="0,40 20,10 40,30 50,0 60,30 80,10 100,40 80,25 50,35 20,25" fill="${hc}"/><path d="M -10 40 C 0 -10, 100 -10, 110 40 C 90 20, 60 25, 50 25 C 40 25, 10 20, -10 40 Z" fill="${hc}"/>`,
+                    // 일자 뱅
+                    `<path d="M -10 40 C 0 -20, 100 -20, 110 40 L 110 30 C 80 30, 20 30, -10 30 Z" fill="${hc}"/>`
+                ];
+
+                // 눈 스타일
+                const eyesList = [
+                    `<ellipse cx="32" cy="65" rx="5" ry="7" fill="#111"/><ellipse cx="68" cy="65" rx="5" ry="7" fill="#111"/><circle cx="30" cy="63" r="2" fill="#FFF"/><circle cx="66" cy="63" r="2" fill="#FFF"/>`, // 똘망
+                    `<path d="M 25 65 Q 32 60 39 65" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><ellipse cx="68" cy="65" rx="5" ry="7" fill="#111"/><circle cx="66" cy="63" r="2" fill="#FFF"/>`, // 윙크
+                    `<polygon points="32,58 35,65 42,65 36,70 38,77 32,72 26,77 28,70 22,65 29,65" fill="#FBBF24"/><polygon points="68,58 71,65 78,65 72,70 74,77 68,72 62,77 64,70 58,65 65,65" fill="#FBBF24"/>`, // 별빛눈
+                    `<polygon points="25,65 32,60 39,65 32,68" fill="#111"/><polygon points="61,65 68,60 75,65 68,68" fill="#111"/>` // 시크
+                ];
+
+                // 입 모양
+                const mouths = [
+                    `<path d="M 42 98 Q 50 108 58 98" fill="none" stroke="#F43F5E" stroke-width="3" stroke-linecap="round"/>`, // 미소
+                    `<path d="M 40 95 Q 50 100 60 95 Q 50 115 40 95 Z" fill="#F43F5E"/><path d="M 42 97 Q 50 100 58 97" fill="#FFF" opacity="0.8"/>`, // 활짝
+                    `<path d="M 42 98 Q 50 95 58 90" fill="none" stroke="#F43F5E" stroke-width="3" stroke-linecap="round"/>`, // 썩소
+                    `<path d="M 50 95 Q 45 100 40 95 M 50 95 Q 55 100 60 95" fill="none" stroke="#F43F5E" stroke-width="3" stroke-linecap="round"/>` // 고양이입
+                ];
+
+                // 액세서리
+                const accs = [
+                    ``, // 없음
+                    `<circle cx="25" cy="75" r="6" fill="#F43F5E" opacity="0.3"/><circle cx="75" cy="75" r="6" fill="#F43F5E" opacity="0.3"/>`, // 블러셔
+                    `<circle cx="32" cy="65" r="12" fill="none" stroke="#111" stroke-width="3"/><circle cx="68" cy="65" r="12" fill="none" stroke="#111" stroke-width="3"/><line x1="44" y1="65" x2="56" y2="65" stroke="#111" stroke-width="3"/>`, // 뿔테안경
+                    `<path d="M 95 65 C 110 85, 80 110, 60 105" fill="none" stroke="#CBD5E1" stroke-width="2"/><circle cx="58" cy="105" r="3" fill="#4B5563"/>`, // 무대 헤드셋
+                    `<path d="M 15 45 L 25 55 M 25 45 L 15 55" stroke="#FDE047" stroke-width="3"/><path d="M 75 45 L 85 55 M 85 45 L 75 55" stroke="#FDE047" stroke-width="3"/>` // 별 머리핀
+                ];
+
+                const bh = backHairs[Math.floor(Math.random() * backHairs.length)];
+                const fh = frontHairs[Math.floor(Math.random() * frontHairs.length)];
+                const ey = eyesList[Math.floor(Math.random() * eyesList.length)];
+                const mo = mouths[Math.floor(Math.random() * mouths.length)];
+                const ac = accs[Math.floor(Math.random() * accs.length)];
+
+                const ears = `<ellipse cx="11" cy="60" rx="4" ry="8" fill="${skin}"/><ellipse cx="89" cy="60" rx="4" ry="8" fill="${skin}"/>`;
+                const facePath = `<path d="M 0 20 Q 50 220 100 20 C 100 0, 0 0, 0 20 Z" fill="${skin}"/>`;
+                const neck = `<rect x="40" y="100" width="20" height="50" fill="${skin}"/><path d="M 20 140 C 20 120 80 120 80 140 Z" fill="#334155"/>`;
+                const nose = `<path d="M 48 82 L 50 85 L 52 82" fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="2" stroke-linecap="round"/>`;
+
+                // 수학적 스케일링을 위해 140x150 비율의 캔버스 뷰박스 유지
+                const svgData = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 0 140 150">
+                    ${neck}
+                    ${bh}
+                    ${ears}
+                    ${facePath}
+                    ${ey}
+                    ${nose}
+                    ${mo}
+                    ${fh}
+                    ${ac}
+                </svg>`;
+
+                return { svgData, a_val: selected_a };
+            }
+
+            btnDefaultImage.addEventListener('click', () => {
+                const result = generateRandomIdolAvatar();
+                
+                // 생성된 얼굴형의 a값을 저장 (그릴 때 캔버스 축척으로 변환됨)
+                avatarMathA = result.a_val; 
+                
+                const blob = new Blob([result.svgData], {type: 'image/svg+xml;charset=utf-8'});
+                const url = URL.createObjectURL(blob);
+                
+                currentImgChinRatio = 0.8; // viewBox 높이 기준 턱의 위치 고정 비율
+
+                userImg.onload = () => {
+                    startGameWithImage();
+                };
+                userImg.src = url;
+            });
+
+            btnReset.addEventListener('click', () => {
+                imgLoaded = false;
+                uploadOverlay.style.display = 'flex';
+                btnReset.style.display = 'none';
+                currentFormula.style.display = 'none';
+                geoControls.style.display = 'none';
+                
+                geoControls.style.left = '20px';
+                geoControls.style.top = '150px';
+                currentFormula.style.left = 'auto';
+                currentFormula.style.right = '20px';
+                currentFormula.style.top = '20px';
+
+                sliderA.value = 1;
+                sliderP.value = 0;
+                sliderQ.value = 0;
+                updateValues();
+                fileInput.value = '';
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                avatarMathA = null; 
+                currentImgChinRatio = 0.85; 
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    userImg.onload = () => {
+                        startGameWithImage();
+                    };
+                    userImg.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            function draw() {
+                const w = canvas.width;
+                const h = canvas.height;
+                const rangeY = 10; 
+                const unit = h / (rangeY * 2); 
+                const rangeX = Math.ceil((w / 2) / unit); 
+                const oX = w / 2; 
+                const oY = h / 2; 
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 그리드 그리기
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 1;
+                for (let i = -rangeX; i <= rangeX; i++) {
+                    const pos = i * unit;
+                    ctx.beginPath(); ctx.moveTo(oX + pos, 0); ctx.lineTo(oX + pos, h); ctx.stroke();
+                }
+                for (let i = -rangeY; i <= rangeY; i++) {
+                    const pos = i * unit;
+                    ctx.beginPath(); ctx.moveTo(0, oY - pos); ctx.lineTo(w, oY - pos); ctx.stroke();
+                }
+
+                if (imgLoaded) {
+                    // 수학적 스케일링: 얼굴 폭(imgW)이 a값에 따라 캔버스 상에서 조절됨
+                    // a값이 크면 폭이 좁아지고, a값이 작으면 폭이 넓어집니다. (비율파괴 절대 없음)
+                    const imgW = avatarMathA ? (5.6 / avatarMathA) * unit : 8 * unit;
+                    const aspect = userImg.height / userImg.width;
+                    const imgH = imgW * aspect;
+                    
+                    const chinPxX = oX + targetX * unit;
+                    const chinPxY = oY - targetY * unit;
+
+                    ctx.save();
+                    ctx.translate(chinPxX, chinPxY);
+                    
+                    if (isFlipped) {
+                        ctx.scale(1, -1);
+                    }
+                    
+                    ctx.globalAlpha = 0.85;
+                    ctx.drawImage(userImg, -imgW / 2, -imgH * currentImgChinRatio, imgW, imgH);
+                    
+                    ctx.restore();
+
+                    // 턱선 끝(꼭짓점) 노란색 앵커 그리기
+                    ctx.fillStyle = 'rgba(234, 179, 8, 0.9)';
+                    ctx.beginPath();
+                    ctx.arc(chinPxX, chinPxY, 6, 0, Math.PI*2);
+                    ctx.fill();
+                }
+
+                // 축 그리기
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(0, oY); ctx.lineTo(w, oY); ctx.stroke(); 
+                ctx.beginPath(); ctx.moveTo(oX, 0); ctx.lineTo(oX, h); ctx.stroke(); 
+
+                ctx.fillStyle = '#64748b';
+                ctx.font = '12px "Noto Sans KR", sans-serif';
+                ctx.fillText('0', oX - 12, oY + 16);
+                ctx.fillText('x', w - 15, oY - 10);
+                ctx.fillText('y', oX + 10, 15);
+                
+                for (let i = -rangeX; i <= rangeX; i += 2) {
+                    if (i === 0) continue;
+                    ctx.fillText(i, oX + i * unit - 5, oY + 16); 
+                }
+                for (let i = -rangeY; i <= rangeY; i += 2) {
+                    if (i === 0) continue;
+                    ctx.fillText(i, oX - 22, oY - i * unit + 4); 
+                }
+
+                // 포물선 그리기
+                ctx.strokeStyle = '#ef4444'; 
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                let isDrawing = false;
+
+                for (let x = -rangeX; x <= rangeX; x += 0.1) {
+                    const mathY = a * Math.pow(x - p, 2) + q;
+                    const px = oX + x * unit;
+                    const py = oY - mathY * unit;
+
+                    if (py > -200 && py < h + 200) {
+                        if (!isDrawing) {
+                            ctx.moveTo(px, py);
+                            isDrawing = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    } else {
+                        isDrawing = false;
+                    }
+                }
+                ctx.stroke();
+
+                // 꼭짓점 그리기
+                const vx = oX + p * unit;
+                const vy = oY - q * unit;
+                if (vx >= 0 && vx <= w && vy >= 0 && vy <= h) {
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(vx, vy, 5, 0, Math.PI*2);
+                    ctx.fill();
+                }
+            }
+
+            resizeCanvas();
+        });
+    </script>
+</body>
+</html>
